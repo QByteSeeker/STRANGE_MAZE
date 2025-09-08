@@ -40,6 +40,8 @@
     337: win_flag
     338: win_flag_check
     339_340: tmp_cells for printing win msg
+    341: wall_flag
+    342: wall_flag_check
 
 ( STARTING )
 
@@ -57,7 +59,7 @@ c:0 (used for fallback)
     > go to fallback c:301
 
     (INIT GAME STATE)
-        >+ init game_state=1
+        >+ init game_state=1 c:302
     
     >>> go to tmp_input
 
@@ -232,6 +234,14 @@ c:0 (used for fallback)
         [-]+++++ +++++ +++++ init y_counter=15
         >[-]< reset x_counter
         >>[-]+++++ +++++ +++++ +++++<< init x_reset=20
+
+    on: y_counter c:308
+
+    ( INIT WALL_FLAG )
+    >>>>>>>>>> >>>>>>>>>> >>>>>>>>>> >>>
+    [-]+
+    <<<<<<<<<< <<<<<<<<<< <<<<<<<<<< <<< rewind
+
     
     ( Y LOOP )
     [y_counter
@@ -340,9 +350,37 @@ c:0 (used for fallback)
                     ( GO TO MAZE CURRENT CELL to skip it using scan loops )
                         <<<<< <<<<< <<<<< <<<<< <<<<< go to c:300 (end of maze)
                         [<] fist_time: go to fallback c:0
+                        [-]+ set fallback=1
                         > print maze_head
-                        [-]> clean maze_head & move next
-                        [>] go to fallback
+
+                        ---------- ---------- ---------- ----- #(35)
+
+                        [if maze_head != 0 so wasn't a wall before
+                            <[-]> clear fallback
+                            [-] clear maze_head
+                        ]
+
+                        <[if left cell is 1 so was a wall before
+                            set wall_check to one
+
+                            >> go after maze_head
+                            [>] go to fallback c:301
+                            
+                            40 >>>>>>>>>> >>>>>>>>>> >>>>>>>>>> >>>>>>>>>>
+                            [-] set wall_flag c:341 to 0
+                            >[-]+< set wall_flag_check to 1
+                            40 <<<<<<<<<< <<<<<<<<<< <<<<<<<<<< <<<<<<<<<<
+                            
+                            < go to last maze cell
+                            [<] return to maze_head
+                            < go to fallback
+
+                            [-] clear fallback
+                        ]>
+
+                        > go the a non null value
+                        
+                        [>] go to fallback c:301
                         >>> >>>>> >>>>> >>>>> >>>>>>
 
                     [-] clear player_flag_check
@@ -363,226 +401,287 @@ c:0 (used for fallback)
         - dec y loop
     ]
 
-    >>>>> >[-]< <<<<< reset cur_y
+    on: y_counter c:308
 
-    ( GET INPUT )
-    <<<<<, read input c:303
+    33 >>>>>>>>>> >>>>>>>>>> >>>>>>>>>> >>> go to wall_flag c:341
 
-    >[-]< reset tmp_input_entry c:304
-    >>[-]<< reset tmp_input c:305
-    
-    ( TEST UP INPUT: E(69) )
-        ( SAVE INPUT )
+    [ if wall_flag=1
+        33 <<<<<<<<<< <<<<<<<<<< <<<<<<<<<< <<< rewind to y_counter c:308
+
+        >>>>> >[-]< <<<<< reset cur_y
+
+        ( GET INPUT )
+        <<<<<, read input c:303
+
+        >[-]< reset tmp_input_entry c:304
+        >>[-]<< reset tmp_input c:305
+        
+        ( TEST UP INPUT: E(69) )
+            ( SAVE INPUT )
+                [->+>+<<] cp input to tmp_input_entry and tmp_input
+                >> go to tmp_input
+                [-<<+>>] restore input: cp tmp_input to input
+
+            :on tmp_input
+
+            ( INIT tmp_input as flag )
+                [-]+ set tmp_input=0 for 'not bitwise' op
+
+            < go to tmp_input_entry
+            ---------- ---------- ---------- ---------- ---------- ---------- --------- substract E=69 from tmp_input_entry
+            
+            [->[-]<] set tmp_input=0 if tmp_input_entry!=0
+
+            > go to tmp_input
+
+            [ if input=E
+                >-< dec player_y
+                [-]
+            ]
+
+            [-] reset tmp_input
+            <[-]> reset tmp_input_entry
+
+        << go to input
+        
+        ( TEST RIGHT INPUT: F(70) )
             [->+>+<<] cp input to tmp_input_entry and tmp_input
             >> go to tmp_input
             [-<<+>>] restore input: cp tmp_input to input
 
-        :on tmp_input
+            :on tmp_input
 
-        ( INIT tmp_input as flag )
-            [-]+ set tmp_input=0 for 'not bitwise' op
+            ( INIT tmp_input as flag )
+                [-]+ set tmp_input=0 for 'not bitwise' op
 
-        < go to tmp_input_entry
-        ---------- ---------- ---------- ---------- ---------- ---------- --------- substract E=69 from tmp_input_entry
+            < go to tmp_input_entry
+            ---------- ---------- ---------- ---------- ---------- ---------- ---------- substract F=70 from tmp_input_entry
+            
+            [->[-]<] set tmp_input=0 if tmp_input_entry!=0
+
+            > go to tmp_input
+
+            [ if input=F
+                >>+<< inc player_x
+                [-]
+            ]
+
+            [-] reset tmp_input
+            <[-]> reset tmp_input_entry
+
+            << go to input
         
-        [->[-]<] set tmp_input=0 if tmp_input_entry!=0
+        ( TEST DOWN INPUT: D(68) )
+            [->+>+<<] cp input to tmp_input_entry and tmp_input
+            >> go to tmp_input
+            [-<<+>>] restore input: cp tmp_input to input
 
-        > go to tmp_input
+            :on tmp_input
+            
+            ( INIT tmp_input as flag )
+                [-]+ set tmp_input=0 for 'not bitwise' op
 
-        [ if input=E
-            >-< dec player_y
-            [-]
-        ]
+            < go to tmp_input_entry
+            ---------- ---------- ---------- ---------- ---------- ---------- -------- substract 68 from tmp_input_entry
+            
+            [->[-]<] set tmp_input=0 if tmp_input_entry!=0
 
-        [-] reset tmp_input
-        <[-]> reset tmp_input_entry
+            > go to tmp_input
 
-    << go to input
-    
-    ( TEST RIGHT INPUT: F(70) )
-        [->+>+<<] cp input to tmp_input_entry and tmp_input
-        >> go to tmp_input
-        [-<<+>>] restore input: cp tmp_input to input
+            [ if input=D
+                >+< inc player_y
+                [-]
+            ]
 
-        :on tmp_input
-
-        ( INIT tmp_input as flag )
-            [-]+ set tmp_input=0 for 'not bitwise' op
-
-        < go to tmp_input_entry
-        ---------- ---------- ---------- ---------- ---------- ---------- ---------- substract F=70 from tmp_input_entry
-        
-        [->[-]<] set tmp_input=0 if tmp_input_entry!=0
-
-        > go to tmp_input
-
-        [ if input=F
-            >>+<< inc player_x
-            [-]
-        ]
-
-        [-] reset tmp_input
-        <[-]> reset tmp_input_entry
+            [-] reset tmp_input
+            <[-]> reset tmp_input_entry
 
         << go to input
-    
-    ( TEST DOWN INPUT: D(68) )
-        [->+>+<<] cp input to tmp_input_entry and tmp_input
-        >> go to tmp_input
-        [-<<+>>] restore input: cp tmp_input to input
-
-        :on tmp_input
         
-        ( INIT tmp_input as flag )
-            [-]+ set tmp_input=0 for 'not bitwise' op
+        ( TEST LEFT INPUT: S(83) )
+            [->+>+<<] cp input to tmp_input_entry and tmp_input
+            >> go to tmp_input
+            [-<<+>>] restore input: cp tmp_input to input
 
-        < go to tmp_input_entry
-        ---------- ---------- ---------- ---------- ---------- ---------- -------- substract 68 from tmp_input_entry
-        
-        [->[-]<] set tmp_input=0 if tmp_input_entry!=0
+            :on tmp_input
 
-        > go to tmp_input
+            ( INIT tmp_input as flag )
+                [-]+ set tmp_input=0 for 'not bitwise' op
 
-        [ if input=D
-            >+< inc player_y
-            [-]
-        ]
+            < go to tmp_input_entry
+            ---------- ---------- ---------- ---------- ---------- ---------- ---------- ---------- --- substract 83 from tmp_input_entry
+            
+            [->[-]<] set tmp_input=0 if tmp_input_entry!=0
 
-        [-] reset tmp_input
-        <[-]> reset tmp_input_entry
+            > go to tmp_input
 
-    << go to input
-    
-    ( TEST LEFT INPUT: S(83) )
-        [->+>+<<] cp input to tmp_input_entry and tmp_input
-        >> go to tmp_input
-        [-<<+>>] restore input: cp tmp_input to input
+            [ if input=83
+                >>-<< dec player_x
+                [-]
+            ]
 
-        :on tmp_input
+        on:tmp_input
 
-        ( INIT tmp_input as flag )
-            [-]+ set tmp_input=0 for 'not bitwise' op
+        > go to player_y
 
-        < go to tmp_input_entry
-        ---------- ---------- ---------- ---------- ---------- ---------- ---------- ---------- --- substract 83 from tmp_input_entry
-        
-        [->[-]<] set tmp_input=0 if tmp_input_entry!=0
+        ( TESTING IF PLAYER WON! )
+            ( SAVING NEEDED DATA )
+                ( SAVE player_y )
+                    [->>>>> >>>>> >>>+>>+<< <<< <<<<< <<<<<] cp player_y to tmp_player_y and tmp_player
+                    >>>>> >>>>> >>>>> go to tmp_player
+                    [-<<<<< <<<<< <<<<<+>>>>> >>>>> >>>>>] cp tmp_player to player_y
 
-        > go to tmp_input
+                <<<<< <<<<< <<<< go to player_x
 
-        [ if input=83
-            >>-<< dec player_x
-            [-]
-        ]
+                ( SAVE player_x )
+                    [->>>>> >>>>> >>>+>+<<<< <<<<< <<<<<] cp player_x to tmp_player_x and tmp_player
+                    >>>>> >>>>> >>>> go to tmp_player
+                    [-<<<<< <<<<< <<<<+>>>> >>>>> >>>>>] cp tmp_player to player_x
 
-    on:tmp_input
+                here: tmp_player_y=player_y & tmp_player_x=player_x
+                on: tmp_player
 
-    > go to player_y
+                >>>>> >>>> go to target_y
 
-    ( TESTING IF PLAYER WON! )
-        ( SAVING NEEDED DATA )
-            ( SAVE player_y )
-                [->>>>> >>>>> >>>+>>+<< <<< <<<<< <<<<<] cp player_y to tmp_player_y and tmp_player
-                >>>>> >>>>> >>>>> go to tmp_player
-                [-<<<<< <<<<< <<<<<+>>>>> >>>>> >>>>>] cp tmp_player to player_y
+                ( SAVE player_y )
+                    [->>+>>+<<<<] cp target_y to tmp_target_y and tmp_target
+                    >>>> go to tmp_target
+                    [-<<<<+>>>>] cp tmp_target to target_y
 
-            <<<<< <<<<< <<<< go to player_x
+                on: tmp_target
 
-            ( SAVE player_x )
-                [->>>>> >>>>> >>>+>+<<<< <<<<< <<<<<] cp player_x to tmp_player_x and tmp_player
-                >>>>> >>>>> >>>> go to tmp_player
-                [-<<<<< <<<<< <<<<+>>>> >>>>> >>>>>] cp tmp_player to player_x
+                <<< go to target_x
 
-            here: tmp_player_y=player_y & tmp_player_x=player_x
-            on: tmp_player
+                ( SAVE target_x )
+                    [->>+>+<<<] cp target_x to tmp_target_x and tmp_target
+                    >>> go to tmp_target
+                    [-<<<+>>>] cp tmp_target to target_x
 
-            >>>>> >>>> go to target_y
-
-            ( SAVE player_y )
-                [->>+>>+<<<<] cp target_y to tmp_target_y and tmp_target
-                >>>> go to tmp_target
-                [-<<<<+>>>>] cp tmp_target to target_y
-
+            here: tmp_target_y=target_y & tmp_target_x=target_x
             on: tmp_target
 
-            <<< go to target_x
+            ( TEST IF PLAYER=TARGET )
+                ( INIT WINNING FLAG: Is it the player on the target cell? )
+                    >>>[-]-- set win_flag=minus2
+                    >[-]- set win_flag_check=minus1
 
-            ( SAVE target_x )
-                [->>+>+<<<] cp target_x to tmp_target_x and tmp_target
-                >>> go to tmp_target
-                [-<<<+>>>] cp tmp_target to target_x
+                <<<<< < go to tmp_target_y
 
-        here: tmp_target_y=target_y & tmp_target_x=target_x
-        on: tmp_target
+                ( TEST IF player_y == target_y )
+                    [-<<< <<<<< <<<<<->>>>> >>>>> >>>] dec simultaneously tmp_player_y and tmp_target_y
+                    >>>[-]+<<< init win_y_flag to 1
+                    [->>>[-]<<<] clear win_y_flag if tmp_target_y != 0
+                    <<<<< <<<<< <<< go to tmp_player_y
+                    [->>>>> >>>>> >>>>> >[-]< <<<<< <<<<< <<<<<] clear win_y_flag if tmp_player_y != 0
+                
+                on: tmp_player_y
 
-        ( TEST IF PLAYER=TARGET )
-            ( INIT WINNING FLAG: Is it the player on the target cell? )
-                >>>[-]-- set win_flag=minus2
-                >[-]- set win_flag_check=minus1
+                >>>>> >>>>> >>>> go to tmp_target_x
+                
+                ( TEST IF player_x == target_x )
+                    [-<<< <<<<< <<<<<->>>>> >>>>> >>>] dec simultaneously tmp_player_x and tmp_target_x
+                    >>>[-]+<<< init win_x_flag to 1
+                    [->>>[-]<<<] clear win_x_flag if tmp_target_x != 0
+                    <<<<< <<<<< <<< go to tmp_player_x
+                    [->>>>> >>>>> >>>>> >[-]< <<<<< <<<<< <<<<<] clear win_x_flag if tmp_player_x != 0
 
-            <<<<< < go to tmp_target_y
+                on: tmp_player_x
 
-            ( TEST IF player_y == target_y )
-                [-<<< <<<<< <<<<<->>>>> >>>>> >>>] dec simultaneously tmp_player_y and tmp_target_y
-                >>>[-]+<<< init win_y_flag to 1
-                [->>>[-]<<<] clear win_y_flag if tmp_target_y != 0
-                <<<<< <<<<< <<< go to tmp_player_y
-                [->>>>> >>>>> >>>>> >[-]< <<<<< <<<<< <<<<<] clear win_y_flag if tmp_player_y != 0
+                ( CHECK IF win_y_flag == win_x_flag )
+                    >>>>> >>>>> >>>>> go to win_y_flag
+                    [->>+<<] add win_y_flag to win_flag
+
+                    > go to win_x_flag
+                    [->+<] add win_x_flag to win_flag
+
+                > go to win_flag
+
+                ( CONTINUE IF no win )
+                    [win_flag != 0
+                        do nothing
+
+                        >+< inc win_flag_check to 0
+                        [-] clear win_flag
+                    ]
+
+                > go to win_flag_check
+
+                ( PRINT WIN MSG IF player won )
+                    [win_flag_check
+                        print "YOU WON!"
+                            working on cells 339 & 340
+                            Y(89) >>[-]+++++ ++++[-<+++++ +++++>]<-.[-]
+                            O(79) >[-]+++++ +++[-<+++++ +++++>]<-.[-]
+                            U(85) >[-]+++++ +++[-<+++++ +++++>]<+++++.[-]
+                            (32) >[-]+++[-<+++++ +++++>]<++.[-]
+                            W(87) >[-]+++++ ++++[-<+++++ +++++>]<---.[-]
+                            I(73) >[-]+++++ ++[-<+++++ +++++>]<+++.[-]
+                            N(78) >[-]+++++ +++[-<+++++ +++++>]<--.[-]
+                            !(33) >[-]+++[-<+++++ +++++>]<+++.[-]
+                            new_line(10) +++++ +++++.[-]
+                        
+                        < go to win_flag_check
+
+                        ( STOP GAME: set game_state=0 )
+                            <<<<< <<<<< <<<<< <<<<< <<<<< <<<<< <<<<< <[-] go to game_state
+                            >>>>> >>>>> >>>>> >>>>> >>>>> >>>>> >>>>> > rewind
+
+                        [-] clear win_flag_check
+                    ]
+        on: win_flag_check c:338
+
+        >>>[-] clear wall_flag
+    ]
+
+    on: wall_flag c:341
+
+    > go to wall_flag_check c:342
+
+    [ if wall_flag_check=1
+        40 <<<<<<<<<< <<<<<<<<<< <<<<<<<<<< <<<<<<<<<< go to game_state
+        - set game_state=0
+        40 >>>>>>>>>> >>>>>>>>>> >>>>>>>>>> >>>>>>>>>> return to wall_flag_check
+
+        go to first working cell c:339
+
+        print "LOOSE! You touched the wall!"
+            working on cells 339 & 340
+            L(76) [-]+++++ +++[-<+++++ +++++>]<----.[-]
+            O(79) >[-]+++++ +++[-<+++++ +++++>]<-.[-]
+            O(79) >[-]+++++ +++[-<+++++ +++++>]<-.[-]
+            S(83) >[-]+++++ +++[-<+++++ +++++>]<+++.[-]
+            E(69) >[-]+++++ ++[-<+++++ +++++>]<-.[-]
+            !(33) >[-]+++[-<+++++ +++++>]<+++.[-]
+             (32) >[-]+++[-<+++++ +++++>]<++.[-]
             
-            on: tmp_player_y
-
-            >>>>> >>>>> >>>> go to tmp_target_x
+            Y(89) >>[-]+++++ ++++[-<+++++ +++++>]<-.[-]
+            o(111) >[-]+++++ +++++ +[-<+++++ +++++>]<+.[-]
+            u(117) >[-]+++++ +++++ ++[-<+++++ +++++>]<---.[-]
+             (32) >[-]+++[-<+++++ +++++>]<++.[-]
+            t(116) >[-]+++++ +++++ ++[-<+++++ +++++>]<----.[-]
+            o(111) >[-]+++++ +++++ +[-<+++++ +++++>]<+.[-]
+            u(117) >[-]+++++ +++++ ++[-<+++++ +++++>]<---.[-]
+            c(99) >[-]+++++ +++++[-<+++++ +++++>]<-.[-]
+            h(104) >[-]+++++ +++++[-<+++++ +++++>]<++++.[-]
+            e(101) >[-]+++++ +++++[-<+++++ +++++>]<+.[-]
+            d(100) >[-]+++++ +++++[-<+++++ +++++>]<.[-]
+             (32) >[-]+++[-<+++++ +++++>]<++.[-]
+            t(116) >[-]+++++ +++++ ++[-<+++++ +++++>]<----.[-]
+            h(104) >[-]+++++ +++++[-<+++++ +++++>]<++++.[-]
+            e(101) >[-]+++++ +++++[-<+++++ +++++>]<+.[-]
+             (32) >[-]+++[-<+++++ +++++>]<++.[-]
+            w(119) >[-]+++++ +++++ ++[-<+++++ +++++>]<-.[-]
+            a(97) >[-]+++++ +++++[-<+++++ +++++>]<---.[-]
+            l(108) >[-]+++++ +++++ +[-<+++++ +++++>]<--.[-]
+            l(108) >[-]+++++ +++++ +[-<+++++ +++++>]<--.[-]
+            !(33) >[-]+++[-<+++++ +++++>]<+++.[-]
             
-            ( TEST IF player_x == target_x )
-                [-<<< <<<<< <<<<<->>>>> >>>>> >>>] dec simultaneously tmp_player_x and tmp_target_x
-                >>>[-]+<<< init win_x_flag to 1
-                [->>>[-]<<<] clear win_x_flag if tmp_target_x != 0
-                <<<<< <<<<< <<< go to tmp_player_x
-                [->>>>> >>>>> >>>>> >[-]< <<<<< <<<<< <<<<<] clear win_x_flag if tmp_player_x != 0
+            new_line(10) +++++ +++++.[-]
 
-            on: tmp_player_x
+        >>> go to wall_flag_check
 
-            ( CHECK IF win_y_flag == win_x_flag )
-                >>>>> >>>>> >>>>> go to win_y_flag
-                [->>+<<] add win_y_flag to win_flag
+        [-] clear wall_flag_check
+    ]
 
-                > go to win_x_flag
-                [->+<] add win_x_flag to win_flag
-
-            > go to win_flag
-
-            ( CONTINUE IF no win )
-                [win_flag != 0
-                    do nothing
-
-                    >+< inc win_flag_check to 0
-                    [-] clear win_flag
-                ]
-
-            > go to win_flag_check
-
-            ( PRINT WIN MSG IF player won )
-                [win_flag_check
-                    print "YOU WON!"
-                        working on cells 64 & 65
-                        Y(89) >>[-]+++++ ++++[-<+++++ +++++>]<-.[-]
-                        O(79) >[-]+++++ +++[-<+++++ +++++>]<-.[-]
-                        U(85) >[-]+++++ +++[-<+++++ +++++>]<+++++.[-]
-                        (32) >[-]+++[-<+++++ +++++>]<++.[-]
-                        W(87) >[-]+++++ ++++[-<+++++ +++++>]<---.[-]
-                        I(73) >[-]+++++ ++[-<+++++ +++++>]<+++.[-]
-                        N(78) >[-]+++++ +++[-<+++++ +++++>]<--.[-]
-                        !(33) >[-]+++[-<+++++ +++++>]<+++.[-]
-                        new_line(10) +++++ +++++.[-]
-                    
-                    < go to win_flag_check
-
-                    ( STOP GAME: set game_state=0 )
-                        <<<<< <<<<< <<<<< <<<<< <<<<< <<<<< <<<<< <[-] go to game_state
-                        >>>>> >>>>> >>>>> >>>>> >>>>> >>>>> >>>>> > rewind
-
-                    [-] clear win_flag_check
-                ]
-
-    <<<<< <<<<< <<<<< <<<<< <<<<< <<<<< <<<<< < go to game_state
+    40 <<<<<<<<<< <<<<<<<<<< <<<<<<<<<< <<<<<<<<<< go to game_state
 ]
