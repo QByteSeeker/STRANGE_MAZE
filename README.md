@@ -21,10 +21,6 @@ So:
 
 This is a classic maze game where the player, represented by `P`, must navigate a maze to reach the exit, `E`, while avoiding walls (`#`). The entire game logic—from rendering the screen to handling player input using only the eight commands of the Brainfuck language (`>`, `<`, `+`, `-`, `.`, `,`, `[`, `]`).
 
-***But…** I have not yet been able to implement collision detection. Oh my… :-(*
-
-*Pretty tricky huh?* Just do your best **to not touch walls!** Seems I've added another mission ;)
-
 That said, this project was primarily undertaken to discover the language called `BF`, to explore the limits of minimalist programming and to test how far I could go with such basic instruction set.
 
 ## Features
@@ -36,7 +32,7 @@ That said, this project was primarily undertaken to discover the language called
     - **D:** DOWN
     - **S:** LEFT
 -   **ASCII Graphics**: Classic terminal-based rendering.
--   **Collision Detection**: The player cannot move through walls.
+-   **Collision Detection**: The player cannot move through walls. This ends the game :)
 -   **Win Condition**: The game ends with a victory message when the player reaches the exit.
 -   **Pure Brainfuck**: No external libraries or debuggers used (works with any standard BF interpreter).
 -   **Owned Interpreter:** I've implemented my own interpreter in `C` language (pretty easy because of only 8 commands *(instructions? ;)*).
@@ -105,10 +101,12 @@ The entire game state is managed on a single, 1-dimensional tape of memory cells
 The program is built around a single main loop that continues as long as `game_state` is non-zero. Inside this loop, the following sequence occurs:
 
 1.  **Clear & Re-initialize Screen Buffer**: The 300 cells representing the maze are re-initialized with the map data on every frame.
-2.  **Render Screen**: A nested loop iterates through each conceptual row (`y`) and column (`x`) of the 15x20 grid.
+2.  **Render Screen**: A nested loop iterates through each conceptual row (`y`) and column (`x`) of the 15x20 grid. While rendering, we check if the player touched the wall by setting a `wall_flag` to 0. *Pretty tricky huh :)*
 3.  **Read Input**: The program waits for a single character input from the user.
 4.  **Update State**: The player's coordinates (`player_y`, `player_x`) are modified based on the input.
-5.  **Check Win Condition**: After updating the state, the player's new coordinates are compared to the exit coordinates. If they match, the `game_state` flag is set to `0`, and a "YOU WON!" message is printed.
+5.  **Check Win or Loose Condition**: After updating the state, the player's new coordinates are compared to the exit coordinates.
+    - If they match, the `game_state` flag is set to `0`, and a "YOU WON!" message is printed.
+    - In the other hand, if the player touched a wall (`#`), the game is stopped, and a "LOOSE! You touched the wall!" message is printed.
 
 ## Author
 **VUIDE Jordan** (📧 [ouendeufranck@gmail.com](mailto:ouendeufranck@gmail.com)) – A **curious coder** from ENSPY, passionately exploring the quirks of programming.
