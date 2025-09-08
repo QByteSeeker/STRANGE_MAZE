@@ -97,6 +97,7 @@ The entire game state is managed on a single, 1-dimensional tape of memory cells
 | `326 - 331` | **Constants & Target Coordinates** | Storage for pre-calculated values to optimize the rendering loop and define the win condition. <br> • `326-329`: Pre-calculated ASCII values for `P`, `#`, `E`, and `newline`. <br> • `330, 331: target_y, target_x`: The exit's coordinates, used for the win condition check. |
 | `332 - 338` | **Win Condition Logic** | A set of temporary cells and flags used after a player move to check for victory. They are used to compare `player_y/x` with `target_y/x` in a non-destructive way. |
 | `339 - 340` | **Utility Cells** | Miscellaneous helper cells. <br> • `339-340`: Temporary cells used for the character-by-character printing of the "YOU WON!" message. |
+| `341 - 342` | **Loose Condition Logic** | A pair of two cells used to check if the player actually touched a cell with a wall represented by `#` in order to stop the game and print the loose message |
 | `0, 301` | **Fallback Cells** | These cells are intentionally left as `0` to serve as safe "landing spots" or boundaries for the data pointer, preventing infinite loops in certain scanning operations. |
 
 ### The Game Loop
